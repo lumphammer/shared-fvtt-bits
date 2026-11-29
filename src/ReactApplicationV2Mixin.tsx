@@ -1,15 +1,47 @@
-import { DeepPartial } from "fvtt-types/utils";
-import { ReactNode, StrictMode } from "react";
-import { createRoot, Root } from "react-dom/client";
+import type { DeepPartial } from "fvtt-types/utils";
+import type { ReactNode } from "react";
+import { StrictMode } from "react";
+import type { Root } from "react-dom/client";
+import { createRoot } from "react-dom/client";
 
-import { FoundryAppContext } from "./FoundryAppContext";
-import { Constructor } from "./types";
+import {
+  FoundryAppContext,
+  FoundryRenderSerialContext,
+} from "./FoundryAppContext";
+import type { Constructor } from "./types";
 
 import ApplicationV2 = foundry.applications.api.ApplicationV2;
 type RenderOptions = foundry.applications.api.ApplicationV2.RenderOptions;
 
 // so Constructor<Application> is any class which is an Application
 type ApplicationV2Constructor = Constructor<ApplicationV2>;
+
+/**
+ * Mark whatever takes focus in the app as taking its own keys
+ * (`data-keyboard-focus`), unless it says otherwise. Foundry only leaves keys
+ * alone on text inputs and buttons in forms: on anything else, Tab cycles
+ * tokens and Space pauses the game, so the keyboard gets stuck. That's any
+ * element made focusable, but also any which a browser makes focusable itself,
+ * like a box that scrolls in Firefox.
+ */
+export function markKeyboardFocus(event: FocusEvent) {
+  // not `instanceof HTMLElement`: a detached window's elements have their own
+  const target = event.target as Partial<HTMLElement> | null;
+  if (target?.dataset && !("keyboardFocus" in target.dataset)) {
+    target.dataset["keyboardFocus"] = "";
+  }
+}
+
+export type ReactApplicationV2Options = {
+  /**
+   * Re-render the React tree from its root every time Foundry renders the
+   * app (e.g. when its document changes). On by default, for apps whose
+   * components read live documents and rely on that to stay current. Turn it
+   * off for an app whose components keep themselves current (e.g. through
+   * snapshots): then the tree is rendered once each time the app opens.
+   */
+  rerenderOnFoundryRender?: boolean;
+};
 
 /**
  * Wrap an existing Foundry Application class in this Mixin to override the
@@ -32,6 +64,7 @@ export function ReactApplicationV2Mixin<TBase extends ApplicationV2Constructor>(
    * Render method - should return some JSX.
    */
   render: () => ReactNode,
+  { rerenderOnFoundryRender = true }: ReactApplicationV2Options = {},
 ): TBase {
   class Reactified extends Base {
     // PROPERTIES
@@ -48,17 +81,22 @@ export function ReactApplicationV2Mixin<TBase extends ApplicationV2Constructor>(
      */
     protected serial = 0;
 
+    /** Whether the current React root has been rendered into yet */
+    protected reactRootRendered = false;
+
     // METHODS
 
     // From Atropos: _renderFrame only occurs once and is the most natural point
     // (given the current API) to bind the content div to your react component.
     override async _renderFrame(options: DeepPartial<RenderOptions>) {
       const element = await super._renderFrame(options);
+      element.addEventListener("focusin", markKeyboardFocus);
       const target = this.hasFrame
         ? element.querySelector(".window-content")
         : element;
       if (target) {
         this.reactRoot = createRoot(target);
+        this.reactRootRendered = false;
       }
       return element;
     }
@@ -88,18 +126,26 @@ export function ReactApplicationV2Mixin<TBase extends ApplicationV2Constructor>(
     // _renderHTML is the semantically appropriate place to render updates to
     // the HTML of the app... or in our case, to ask to react to refresh.
     override _renderHTML() {
+      // the tree keeps itself current: only the first render (each time the
+      // app opens, with a new root) is needed
+      if (!rerenderOnFoundryRender && this.reactRootRendered) {
+        return Promise.resolve();
+      }
       const content = (
         <StrictMode>
           <FoundryAppContext.Provider
             value={this}
             key={"FoundryAppContextProvider"}
           >
-            {render()}
+            <FoundryRenderSerialContext.Provider value={this.serial}>
+              {render()}
+            </FoundryRenderSerialContext.Provider>
           </FoundryAppContext.Provider>
         </StrictMode>
       );
 
       this.reactRoot?.render(content);
+      this.reactRootRendered = this.reactRoot !== undefined;
       this.serial += 1;
       // types expect a promise but we don't need to wait for the render to
       // complete

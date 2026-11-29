@@ -2,12 +2,11 @@
  * See https://github.com/foundryvtt/foundryvtt-cli?tab=readme-ov-file#api
  */
 declare module "@foundryvtt/foundryvtt-cli" {
-  import { DumpOptions } from "js-yaml";
+  import type { DumpOptions } from "js-yaml";
 
   //
   namespace compilePack {
     interface Options {
-      nedb?: boolean;
       yaml?: boolean;
       log?: boolean;
       recursive?: boolean;
@@ -22,16 +21,7 @@ declare module "@foundryvtt/foundryvtt-cli" {
   ): Promise<string[]>;
 
   namespace extractPack {
-    type NedbRelatedOptions =
-      | {
-          nedb: true;
-          documentType: string;
-        }
-      | {
-          nedb?: false;
-        };
-
-    interface CoreOptions {
+    interface Options {
       yaml?: boolean;
       log?: boolean;
       yamlOptions?: DumpOptions;
@@ -41,8 +31,6 @@ declare module "@foundryvtt/foundryvtt-cli" {
         | ((doc: any) => Promise<string | void>)
         | ((doc: any) => string | void);
     }
-
-    type Options = CoreOptions & NedbRelatedOptions;
   }
 
   export function extractPack(

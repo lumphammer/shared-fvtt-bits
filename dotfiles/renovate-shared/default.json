@@ -10,10 +10,16 @@
   "rangeStrategy": "bump",
   "assignees": ["n3dst4"],
   "ignorePaths": ["packages/shared-fvtt-bits/**"],
-  "ignoreDeps": [
-    "@swc/plugin-emotion",
-    "@vitejs/plugin-react-swc",
-    "less",
-    "pnpm"
+  "ignoreDeps": ["oxc-transform-react", "less"],
+  "minimumReleaseAge": "1 day",
+  "packageRules": [
+    {
+      "matchPackageNames": ["actions/*"],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
+      "matchDepNames": ["fvtt-types"],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    }
   ]
 }
