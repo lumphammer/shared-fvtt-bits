@@ -8,7 +8,7 @@ allowBuilds:
 # monorepo, pnpm ignores this file and uses the root catalog instead, so keep
 # these in step with it.
 catalog:
-  "@types/react": ^19.3.0
+  "@types/react": ^19.3.3
   "@vitejs/plugin-react": 6.3.0
   fvtt-types: 14.366.0-beta.20261027064042
   happy-dom: ^21.0.4
@@ -18,7 +18,7 @@ catalog:
   react-dom: ^19.3.1
   tsx: ^4.23.15
   typescript: 7.0.2
-  vite: 8.3.8
+  vite: 8.4.0
   vitest: ^3.2.4
 
 # Force one copy of each (e.g. vitest 3 would otherwise bring its own vite).
