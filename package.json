@@ -25,20 +25,20 @@
     "fs-extra": "^11.4.1",
     "fvtt-types": "catalog:",
     "happy-dom": "catalog:",
-    "js-yaml": "^5.5.0",
-    "rimraf": "^6.1.4",
+    "js-yaml": "^5.6.0",
+    "rimraf": "^6.1.5",
     "tsx": "catalog:",
-    "yargs": "^18.2.0"
+    "yargs": "^18.2.1"
   },
   "devDependencies": {
     "@emotion/react": "^11.14.0",
-    "@lumphammer/investigator-fvtt-types": "^1.17.0",
+    "@lumphammer/investigator-fvtt-types": "^1.20.0",
     "@types/react": "catalog:",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "catalog:",
     "oxc-transform-react": "catalog:",
-    "oxfmt": "^0.81.0",
-    "oxlint": "^1.96.0",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
     "oxlint-tsgolint": "^7.0.2009",
     "prettier": "^3.10.2",
     "react": "catalog:",
@@ -51,9 +51,9 @@
   },
   "peerDependencies": {
     "@emotion/react": "^11.14.0",
-    "@lumphammer/investigator-fvtt-types": "^1.17.0",
+    "@lumphammer/investigator-fvtt-types": "^1.20.0",
     "@testing-library/jest-dom": "^8.0.0",
-    "@testing-library/user-event": "^14.6.14",
+    "@testing-library/user-event": "^14.6.15",
     "@types/react": "catalog:",
     "@types/react-dom": "^19.3.0",
     "happy-dom": "catalog:",
@@ -69,5 +69,5 @@
       "optional": true
     }
   },
-  "packageManager": "pnpm@12.26.0"
+  "packageManager": "pnpm@12.29.0"
 }
